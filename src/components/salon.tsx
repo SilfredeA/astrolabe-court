@@ -2,8 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, ShieldCheck, X } from "lucide-react";
 import { loadArt, renderPlate, type Focus, type PlateArt } from "@/lib/folio/draw";
 import {
+  FOLIO_GOLD_OZ,
+  FOLIO_GOLD_USD,
   FOLIO_OUNCES,
   FOLIO_RESERVE,
+  GOLD_SPOT_LABEL,
+  GOLD_SPOT_USD,
   INSTRUMENTS,
   LOTS,
   POSE_LABEL,
@@ -13,6 +17,7 @@ import {
   type Lot,
   type PoseId,
 } from "@/lib/folio/model";
+import { cultureFor } from "@/lib/folio/cultures";
 import { zipBlob } from "@/lib/folio/zip";
 
 const AUDIT = auditFolio();
@@ -77,6 +82,8 @@ export function Salon() {
       return (
         lot.name.toLowerCase().includes(q) ||
         String(lot.id) === q ||
+        cultureFor(lot.id).people.toLowerCase().includes(q) ||
+        cultureFor(lot.id).land.toLowerCase().includes(q) ||
         lot.instruments.some((name) => name.toLowerCase().includes(q))
       );
     });
@@ -134,15 +141,16 @@ export function Salon() {
       }
       const note = [
         "ASTROLABE COURT",
-        "One thousand archangel plates. The room is the astrolabe photograph used as ink.",
-        "Open palms, six wings, the round bronze frame.",
+        "A heaven-earth. One thousand human archangels, each a different look, covering cultures across the world.",
         "Every figure is between 5 ft 8 in and 6 ft 0 in.",
         "Hands and feet are a normal size. Five fingers. Five toes.",
         "Hands and feet stay on the figure, at a normal size.",
         "Every joint was checked against a healthy range.",
-        `Each figure is ${FOLIO_OUNCES.toLocaleString("en-US")} distinct ounces of pure gold and diamonds.`,
-        "The diamonds are cut distinct from one another and altered to the form of that figure.",
-        `Inscribed reserve of this complete document: ${FOLIO_RESERVE.toLocaleString("en-US")} dollars in gold and diamonds.`,
+        "Each plate carries a Gold Archangel formed of 8,931 ounces of pure gold and distinct diamonds.",
+        "The diamonds are cut distinct from one another and altered to the form of that Gold Archangel.",
+        `Inscribed reserve of this complete document: ${FOLIO_RESERVE.toLocaleString("en-US")} dollars.`,
+        `Kitco gold spot on 1 December 2026, 12:35 p.m. ET: $${GOLD_SPOT_USD.toLocaleString("en-US")} per troy ounce.`,
+        `Gold in the one thousand figures: ${FOLIO_GOLD_OZ.toLocaleString("en-US")} troy ounces, worth $${FOLIO_GOLD_USD.toLocaleString("en-US")} at that Kitco spot.`,
         `Instrument chamber: ${INSTRUMENTS.length} historical instruments.`,
         `Anatomy audit: ${AUDIT.passed} of ${AUDIT.count} passed.`,
       ].join("\n");
@@ -188,14 +196,20 @@ export function Salon() {
         <p className="text-xs tracking-widest text-gold uppercase">Auction folio</p>
         <h1 className="font-display text-4xl leading-none mt-1">Astrolabe Court</h1>
         <p className="text-sm text-muted mt-3 max-w-xl leading-relaxed">
-          One thousand archangels, each a normal size, standing in a heaven made from the astrolabe ink.
+          A heaven-earth. One thousand human archangels, each with a different look, covering cultures across the world. Each is 8,931 ounces of pure gold and distinct diamonds.
         </p>
         <p className="mt-3 flex items-start gap-2 text-sm text-fg">
           <ShieldCheck className="text-gold shrink-0 mt-0.5" size={18} />
           <span>
             {AUDIT.passed.toLocaleString("en-US")} of {AUDIT.count.toLocaleString("en-US")} plates passed the
-            healthy-anatomy audit. Each figure is {formatOunces(FOLIO_OUNCES)} distinct ounces of gold and
-            diamonds. The folio’s inscribed reserve is ${formatOunces(FOLIO_RESERVE)}.
+            healthy-anatomy audit. Each Gold Archangel is {formatOunces(FOLIO_OUNCES)} ounces of real gold and
+            distinct diamonds. At the{" "}
+            <a className="underline" href="https://www.kitco.com/charts/gold">
+              Kitco
+            </a>{" "}
+            spot of ${GOLD_SPOT_USD.toLocaleString("en-US")} per troy ounce ({GOLD_SPOT_LABEL}), the{" "}
+            {formatOunces(FOLIO_GOLD_OZ)} troy ounces of gold in this folio are worth ${formatOunces(FOLIO_GOLD_USD)}.
+            The inscribed reserve of the complete document is ${formatOunces(FOLIO_RESERVE)}.
           </span>
         </p>
       </header>
@@ -253,7 +267,7 @@ export function Salon() {
             <span className="block px-2 py-2">
               <span className="block font-display text-lg leading-tight">{lot.name}</span>
               <span className="block text-xs text-muted mt-1">
-                {String(lot.id).padStart(4, "0")} · {formatStature(lot.heightIn)} · {lot.poseLabel}
+                {String(lot.id).padStart(4, "0")} · {cultureFor(lot.id).people} · {formatStature(lot.heightIn)}
               </span>
             </span>
           </button>
@@ -315,7 +329,7 @@ export function Salon() {
           <div className="px-4 py-4 text-sm leading-relaxed">
             <h2 className="font-display text-3xl">{open.name}</h2>
             <p className="text-muted mt-1">
-              {open.poseLabel} · {formatStature(open.heightIn)} · {open.alloy.name}
+              {cultureFor(open.id).people} · {cultureFor(open.id).land} · {formatStature(open.heightIn)}
             </p>
             <ul className="mt-3 space-y-1">
               <li>
@@ -324,9 +338,9 @@ export function Salon() {
                 {open.health.ankle.map((n) => `${n.toFixed(0)}°`).join(" / ")}.
               </li>
               <li>
-                {formatOunces(open.goldOz)} oz gold and {formatOunces(open.diamondOz)} oz in {open.diamonds.length}{" "}
-                distinct diamonds, together {formatOunces(FOLIO_OUNCES)} oz. Cuts include{" "}
-                {open.diamonds.slice(0, 4).map((d) => d.cut).join(", ")}.
+                The Gold Archangel is {formatOunces(open.goldOz)} oz gold and {formatOunces(open.diamondOz)} oz in{" "}
+                {open.diamonds.length} distinct diamonds, together {formatOunces(FOLIO_OUNCES)} oz. No two stones
+                share a cut and weight. Cuts include {open.diamonds.slice(0, 4).map((d) => d.cut).join(", ")}.
               </li>
               <li>Chamber: {open.instruments.join(", ")}.</li>
               <li>{open.health.ok ? "Healthy audit passed." : open.health.notes.join(" ")}</li>

@@ -664,6 +664,11 @@ export function buildLot(id: number): Lot {
 
 export const LOTS: Lot[] = Array.from({ length: 1000 }, (_, i) => buildLot(i + 1));
 
+export const GOLD_SPOT_USD = 3603.6;
+export const GOLD_SPOT_LABEL = "Kitco, 1 December 2026, 12:35 p.m. ET";
+export const FOLIO_GOLD_OZ = LOTS.reduce((sum, lot) => sum + lot.goldOz, 0);
+export const FOLIO_GOLD_USD = Math.round(FOLIO_GOLD_OZ * GOLD_SPOT_USD);
+
 export function auditFolio(lots: Lot[] = LOTS) {
   const failed = lots.filter((l) => !l.health.ok);
   return {
