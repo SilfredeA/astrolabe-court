@@ -71,8 +71,8 @@ export function loadArt() {
 }
 
 function sceneFor(lot: Lot, art: PlateArt) {
-  const n = art.cultures.length;
-  const index = ((lot.id * 7) % n + n) % n;
+  const portrait = cultureFor(lot.id).portrait;
+  const index = CULTURES.findIndex((culture) => culture.id === portrait);
   return art.cultures[index];
 }
 
@@ -371,7 +371,7 @@ export function renderPlate(
   lines(ctx, w, h - captionH + Math.max(16, w * 0.032), [
     `PLATE ${String(lot.id).padStart(4, "0")}  ·  ${culture.people}`,
     lot.name,
-    `${culture.land}  ·  ${formatOunces(FOLIO_OUNCES)} oz`,
+    `${culture.religion}  ·  ${culture.office}`,
   ]);
   void focus;
 }

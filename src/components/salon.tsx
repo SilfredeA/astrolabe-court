@@ -84,6 +84,8 @@ export function Salon() {
         String(lot.id) === q ||
         cultureFor(lot.id).people.toLowerCase().includes(q) ||
         cultureFor(lot.id).land.toLowerCase().includes(q) ||
+        cultureFor(lot.id).religion.toLowerCase().includes(q) ||
+        cultureFor(lot.id).office.toLowerCase().includes(q) ||
         lot.instruments.some((name) => name.toLowerCase().includes(q))
       );
     });
@@ -141,7 +143,7 @@ export function Salon() {
       }
       const note = [
         "ASTROLABE COURT",
-        "A heaven-earth. One thousand human archangels, each a different look, covering cultures across the world.",
+        "A heaven-earth. One thousand distinct archangels, each of a different people, tradition, and religion, from the oldest cultures to the living world.",
         "Every figure is between 5 ft 8 in and 6 ft 0 in.",
         "Hands and feet are a normal size. Five fingers. Five toes.",
         "Hands and feet stay on the figure, at a normal size.",
@@ -196,7 +198,7 @@ export function Salon() {
         <p className="text-xs tracking-widest text-gold uppercase">Auction folio</p>
         <h1 className="font-display text-4xl leading-none mt-1">Astrolabe Court</h1>
         <p className="text-sm text-muted mt-3 max-w-xl leading-relaxed">
-          A heaven-earth. One thousand human archangels, each with a different look, covering cultures across the world. Each is 8,931 ounces of pure gold and distinct diamonds.
+          A heaven-earth. One thousand distinct archangels, each of a different people, tradition, and religion, from the oldest cultures to the living world. Each is 8,931 ounces of pure gold and distinct diamonds.
         </p>
         <p className="mt-3 flex items-start gap-2 text-sm text-fg">
           <ShieldCheck className="text-gold shrink-0 mt-0.5" size={18} />
@@ -267,7 +269,7 @@ export function Salon() {
             <span className="block px-2 py-2">
               <span className="block font-display text-lg leading-tight">{lot.name}</span>
               <span className="block text-xs text-muted mt-1">
-                {String(lot.id).padStart(4, "0")} · {cultureFor(lot.id).people} · {formatStature(lot.heightIn)}
+                {String(lot.id).padStart(4, "0")} · {cultureFor(lot.id).people} · {cultureFor(lot.id).religion}
               </span>
             </span>
           </button>
@@ -329,7 +331,10 @@ export function Salon() {
           <div className="px-4 py-4 text-sm leading-relaxed">
             <h2 className="font-display text-3xl">{open.name}</h2>
             <p className="text-muted mt-1">
-              {cultureFor(open.id).people} · {cultureFor(open.id).land} · {formatStature(open.heightIn)}
+              {cultureFor(open.id).people} · {cultureFor(open.id).religion}
+            </p>
+            <p className="text-muted">
+              {cultureFor(open.id).office} · {cultureFor(open.id).land} · {formatStature(open.heightIn)}
             </p>
             <ul className="mt-3 space-y-1">
               <li>

@@ -1,3 +1,5 @@
+import { identityFor, type Identity } from "./world";
+
 export const CULTURES = [
   { id: "yoruba", people: "Yoruba", land: "West African coast" },
   { id: "amhara", people: "Amhara", land: "Ethiopian highlands" },
@@ -22,8 +24,6 @@ export const CULTURES = [
 
 export type Culture = (typeof CULTURES)[number];
 
-export function cultureFor(id: number): Culture {
-  const n = CULTURES.length;
-  const index = ((id * 7) % n + n) % n;
-  return CULTURES[index];
+export function cultureFor(id: number): Identity {
+  return identityFor(id);
 }
